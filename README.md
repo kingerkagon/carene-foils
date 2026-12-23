@@ -1,5 +1,9 @@
 # Carène, comparateur de foils
 
+En ligne : https://kingerkagon.github.io/carene-foils/
+
+Site indépendant, sans lien avec les marques citées. Performances estimées par calcul, non fournies par les fabricants.
+
     npm start      # puis http://localhost:5280
     npm test       # vérifie le solveur (ajouter -- --table pour le tableau du catalogue)
 
