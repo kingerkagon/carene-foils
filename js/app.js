@@ -1,6 +1,6 @@
 import { BRANDS, SHAPES, CUSTOM, partsFor, defaultParts, resolve } from './catalog.js';
 import { analyze, operate, G, TUBERCLE_LIFT, FINISH, JOINTS } from './physics.js';
-import { FoilScene } from './scene.js';
+import { DENSITY, FoilScene } from './scene.js';
 import { h, lineChart, bars } from './charts.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,7 @@ const pick = (brand, model, size) => {
 };
 
 const state = {
-  preset: 'wing', unit: 'nd', cond: { mass: 88, depth: 0.5, thrust: 130 }, V: 8.2,
+  preset: 'wing', unit: 'nd', cond: { mass: 88, depth: 0.5, thrust: 130 }, V: 8.2, density: DENSITY.def,
   foils: [{ ...pick('Armstrong', 'MA', '1000'), slot: 0 }, { ...pick('F-One', 'Eagle X', '900'), slot: 1 }],
 };
 
@@ -40,10 +40,10 @@ function load() {
       for (const [k, l] of [['finish', FINISH], ['joints', JOINTS]]) if (Object.prototype.hasOwnProperty.call(l, f[k])) s[k] = f[k];
       return { ...s, shim: clamp(f.shim, -2, 2, 0), slot: i };
     });
-    state.cond = { mass: clamp(d.m, 45, 130, 88), depth: clamp(d.d, 0.1, 0.9, 0.5), thrust: clamp(d.t, 40, 300, 130) }; state.V = clamp(d.v, 2, 15.5, 8.2); state.preset = null;
+    state.cond = { mass: clamp(d.m, 45, 130, 88), depth: clamp(d.d, 0.1, 0.9, 0.5), thrust: clamp(d.t, 40, 300, 130) }; state.V = clamp(d.v, 2, 15.5, 8.2); state.density = Math.round(clamp(d.e, DENSITY.min, DENSITY.max, DENSITY.def)); state.preset = null;
   } catch (e) { /* lien absent ou illisible : config par défaut */ }
 }
-const save = () => history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify({ f: state.foils.map(({ slot, ...f }) => f), m: state.cond.mass, d: state.cond.depth, t: state.cond.thrust, v: +state.V.toFixed(2) })));
+const save = () => history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify({ f: state.foils.map(({ slot, ...f }) => f), m: state.cond.mass, d: state.cond.depth, t: state.cond.thrust, v: +state.V.toFixed(2), e: state.density })));
 
 const speed = (v, d = 1) => `${nf(v * (state.unit === 'nd' ? 1.94384 : 3.6), d)}\u00a0${state.unit === 'nd' ? 'nd' : 'km/h'}`;
 const sp = (v) => v * (state.unit === 'nd' ? 1.94384 : 3.6);
@@ -115,6 +115,7 @@ function renderTools() {
   seg('modes', [['cp', 'Pression'], ['stall', 'Décrochage'], ['mat', 'Carbone']], o.overlay ? null : o.mode, (mode) => { scene.set({ mode, overlay: false }); renderTools(); });
   seg('cams', [['trois', '3/4'], ['face', 'Face'], ['dessus', 'Dessus'], ['profil', 'Profil']], view.cam, (c) => { view.cam = c; scene.touched = false; scene.view(c); renderTools(); });
   seg('toggles', [['flow', 'Écoulement'], ['water', 'Surface'], ['overlay', 'Superposer'], ['play', 'Animation']], (k) => o[k], (k) => { scene.set({ [k]: !o[k] }); renderTools(); });
+  $('flow').hidden = !o.flow;
   const sc = $('scale');
   if (o.overlay || o.mode === 'mat') sc.replaceChildren();
   else if (o.mode === 'cp') sc.replaceChildren('Pression locale (Cp)', h('i', { style: 'background:linear-gradient(90deg,#0b3f9e,#338ced 32%,#8d989d 55%,#dc3c3d)' }), h('div', { class: 'ends' }, h('span', {}, '−1,2 aspiration'), h('span', {}, '+1 surpression')), state.anyCav ? h('div', { style: 'margin-top:4px' }, 'Rose vif : risque de cavitation') : '');
@@ -246,6 +247,9 @@ try {
   scene = { opts: { mode: 'cp', flow: true, water: true, overlay: false, play: true }, foils: [], set(o) { Object.assign(this.opts, o); }, setFoils() {}, setState() {}, view() {} };
 }
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) scene.set({ play: false });
+const setDensity = (n) => { state.density = n; $('density').setAttribute('aria-valuetext', `${n} filets par face`); scene.set({ density: n }); };
+Object.assign($('density'), DENSITY, { value: state.density }); setDensity(state.density);
+$('density').addEventListener('input', (e) => { setDensity(+e.target.value); save(); });
 $('view').addEventListener('pointerdown', () => { scene.touched = true; });
 $('speed').value = state.V;
 $('speed').addEventListener('input', (e) => { state.V = +e.target.value; refresh(); });

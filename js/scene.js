@@ -56,10 +56,13 @@ const streamMat = (color) => new THREE.ShaderMaterial({
     }`,
 });
 
+// Densité de l'écoulement : nombre de filets répartis sur l'envergure, sur chaque face de l'aile.
+export const DENSITY = { min: 3, max: 45, def: 15 };
+
 export class FoilScene {
   constructor(host, labelHost, colors) {
     this.host = host; this.labelHost = labelHost; this.colors = colors; this.foils = []; this.time = 0;
-    this.opts = { mode: 'cp', flow: true, water: true, overlay: false, play: true };
+    this.opts = { mode: 'cp', flow: true, water: true, overlay: false, play: true, density: DENSITY.def };
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true });
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
     host.append(r.domElement);
@@ -166,12 +169,14 @@ export class FoilScene {
   }
 
   streams() {
+    // peu de filets : plus épais, pour suivre chacun ; beaucoup : plus fins, pour ne pas masquer l'aile
+    const N = this.opts.density, TIP = Math.max(2, Math.min(12, Math.round(N * 0.4))), R = 0.0021 * Math.max(0.6, Math.min(1.5, Math.sqrt(DENSITY.def / N)));
     for (const f of this.foils) {
       f.stream.visible = this.opts.flow; if (!this.opts.flow || !f.op) continue;
       const { s } = f, gam = gammas(s, f.op.alpha), pf = s.W.pf, seeds = [], hb = pf.hb;
-      for (let i = 0; i < 15; i++) { const y = -hb * 0.93 * Math.cos(Math.PI * (i + 0.5) / 15); for (const d of [0.028, -0.026]) seeds.push([y, pf.z(y) + d]); }
-      for (const sg of [-1, 1]) for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; seeds.push([sg * hb + 0.02 * Math.cos(a), pf.z(hb) + 0.02 * Math.sin(a)]); }
-      const STEPS = 86, dx = 0.021, SIDES = 5, R = 0.0021, P = [], S = [], I = [], v = [0, 0, 0], v2 = [0, 0, 0];
+      for (let i = 0; i < N; i++) { const y = -hb * 0.93 * Math.cos(Math.PI * (i + 0.5) / N); for (const d of [0.028, -0.026]) seeds.push([y, pf.z(y) + d]); }
+      for (const sg of [-1, 1]) for (let k = 0; k < TIP; k++) { const a = k * 2 * Math.PI / TIP; seeds.push([sg * hb + 0.02 * Math.cos(a), pf.z(hb) + 0.02 * Math.sin(a)]); }
+      const STEPS = 86, dx = 0.021, SIDES = 5, P = [], S = [], I = [], v = [0, 0, 0], v2 = [0, 0, 0];
       seeds.forEach(([y, z], q) => {
         const x0 = s.xw - 0.33;
         let p = [x0, y, z + (x0 - s.xw) * Math.tan(f.op.alpha)]; const base = P.length / 3;
@@ -193,6 +198,7 @@ export class FoilScene {
     this.water.visible = this.opts.water; if (re) this.arrange();
     for (const f of this.foils) if (f.op) this.paint(f);
     if ('flow' in o) this.streams();
+    if ('density' in o) { clearTimeout(this.job); this.job = setTimeout(() => this.streams(), 30); }
   }
 
   view(name) {
