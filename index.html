@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carène, comparateur de foils</title>
+<meta name="description" content="Comparez des foils de wing, surf, pump et downwind en 3D : portance, traînée, pression et sillage calculés dans le navigateur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 19C7 9 20 11 30 19 20 16 9 17 2 19Z' fill='%23338ced'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<header class="top">
+  <h1>Carène <span>comparateur de foils</span></h1>
+  <div class="seg" id="presets" role="group" aria-label="Pratique"></div>
+  <div class="seg" id="units" role="group" aria-label="Unité de vitesse"></div>
+</header>
+
+<main>
+  <section class="config" aria-label="Configuration">
+    <div id="cards"></div>
+    <button id="add" type="button">Ajouter un foil</button>
+    <h2>Conditions</h2>
+    <div id="conds"></div>
+  </section>
+
+  <section class="stage" aria-label="Vue 3D">
+    <div id="view"></div>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="tools">
+      <div class="seg" id="modes" role="group" aria-label="Coloration"></div>
+      <div class="seg" id="cams" role="group" aria-label="Point de vue"></div>
+      <div class="seg" id="toggles" role="group" aria-label="Affichage"></div>
+    </div>
+    <div class="scale" id="scale"></div>
+    <div class="speed">
+      <label for="speed">Vitesse</label>
+      <input type="range" id="speed" min="2" max="15.5" step="0.05">
+      <output id="speedOut" for="speed"></output>
+    </div>
+  </section>
+
+  <section class="results" aria-label="Résultats">
+    <div id="legend" class="legend"></div>
+    <div id="results"></div>
+  </section>
+</main>
+<div id="tip" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
