@@ -20,7 +20,7 @@ sont estimés par type d'aile (`SHAPES`) : la fidélité du modèle dépend d'ab
 ## Contours des ailes
 
 `js/outlines.js` contient les contours en plan relevés sur les photos ou plans des marques et revendeurs
-(85 modèles sur 92 ; source de chaque image dans le champ `src`). `view: 'biais'` signale une photo prise en
+(90 modèles sur 92 ; source de chaque image dans le champ `src`). `view: 'biais'` signale une photo prise en
 biais puis redressée : contour approximatif. Les autres modèles gardent un contour générique, et l'appli le dit.
 Un même contour sert à toutes les tailles, sauf si une taille a le sien, avec la corde recalée sur la surface publiée.
 Bords d'attaque ondulés (`tub`) : +6 % de portance maximale (`TUBERCLE_LIFT` dans `physics.js`), traînée inchangée.
